@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+  {% if active_category %}{{ active_category.name }} — Atelier North{% else %}Shop All Goods — Atelier North{% endif %}
+{% endblock %}
+
+{% block content %}
+  {% if not active_category and not query %}
+    <section class="hero">
+      <div>
+        <span class="hero-eyebrow">New Season Collection</span>
+        <h1>Everyday tools &amp; objects shaped for calm, focused living.</h1>
+        <p>
+          Discover small-batch desk accessories, pour-over ceramics, durable carry goods, and warm ambient lighting—stocked and ready to ship.
+        </p>
+        <a class="btn btn-terracotta btn-lg" href="#catalog">Browse Catalog</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat-card">
+          <strong>{{ products|length }}</strong>
+          <span>Curated products in stock</span>
+        </div>
+        <div class="hero-stat-card">
+          <strong>{{ categories|length }}</strong>
+          <span>Crafted categories</span>
+        </div>
+        <div class="hero-stat-card">
+          <strong>$100+</strong>
+          <span>Free standard shipping</span>
+        </div>
+        <div class="hero-stat-card">
+          <strong>30 Days</strong>
+          <span>Hassle-free returns</span>
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
+  <section id="catalog">
+    <div class="catalog-toolbar">
+      <div class="category-pills" role="navigation" aria-label="Product categories">
+        <a
+          href="{% url 'store:product_list' %}{% if query %}?q={{ query|urlencode }}{% endif %}"
+          class="pill {% if not active_category %}active{% endif %}"
+        >
+          All Goods
+        </a>
+        {% for cat in categories %}
+          <a
+            href="?category={{ cat.slug }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if sort %}&sort={{ sort }}{% endif %}"
+            class="pill {% if active_category and active_category.pk == cat.pk %}active{% endif %}"
+          >
+            {{ cat.name }}
+          </a>
+        {% endfor %}
+      </div>
+
+      <form class="sort-bar" method="get" action="{% url 'store:product_list' %}">
+        {% if active_category %}
+          <input type="hidden" name="category" value="{{ active_category.slug }}">
+        {% endif %}
+        {% if query %}
+          <input type="hidden" name="q" value="{{ query }}">
+        {% endif %}
+        <label for="sort-select">Sort by</label>
+        <select id="sort-select" name="sort" class="sort-select js-sort-select">
+          <option value="featured" {% if sort == 'featured' %}selected{% endif %}>Featured</option>
+          <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+          <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+          <option value="name" {% if sort == 'name' %}selected{% endif %}>Name: A–Z</option>
+        </select>
+      </form>
+    </div>
+
+    {% if query or active_category %}
+      <div class="page-header">
+        <h1>
+          {% if active_category %}{{ active_category.name }}{% else %}Search Results{% endif %}
+        </h1>
+        <p>
+          Showing {{ products|length }} product{{ products|length|pluralize }}
+          {% if query %} matching “{{ query }}”{% endif %}.
+          <a href="{% url 'store:product_list' %}" style="text-decoration:underline; margin-left:6px;">Clear filters</a>
+        </p>
+      </div>
+    {% endif %}
+
+    {% if products %}
+      <div class="product-grid">
+        {% for product in products %}
+          <article class="product-card">
+            <a href="{{ product.get_absolute_url }}" class="product-thumb">
+              {% if product.badge %}
+                <span class="product-badge">{{ product.badge }}</span>
+              {% endif %}
+              <img
+                src="{% static product.image_static_path|default:'images/products/default-product.svg' %}"
+                alt="{{ product.name }}"
+                loading="lazy"
+              >
+              {% if product.stock == 0 %}
+                <span class="stock-chip out">Out of stock</span>
+              {% elif product.stock <= 5 %}
+                <span class="stock-chip low">Only {{ product.stock }} left</span>
+              {% else %}
+                <span class="stock-chip">In stock</span>
+              {% endif %}
+            </a>
+
+            <div class="product-body">
+              <div class="product-category">{{ product.category.name }}</div>
+              <h2 class="product-title">
+                <a href="{{ product.get_absolute_url }}">{{ product.name }}</a>
+              </h2>
+              <p class="product-excerpt">{{ product.short_description|default:product.description|truncatewords:15 }}</p>
+              <div class="product-footer">
+                <span class="product-price">${{ product.price }}</span>
+                <form
+                  action="{% url 'store:cart_add' product.id %}"
+                  method="post"
+                  class="js-add-to-cart-form"
+                  data-cart-url="{% url 'store:cart_detail' %}"
+                >
+                  {% csrf_token %}
+                  <input type="hidden" name="quantity" value="1">
+                  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                  <button
+                    type="submit"
+                    class="btn btn-primary btn-sm"
+                    {% if not product.in_stock %}disabled{% endif %}
+                  >
+                    {% if product.in_stock %}Add to Cart{% else %}Sold Out{% endif %}
+                  </button>
+                </form>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h2>No matching products found</h2>
+        <p>Try clearing your search term or exploring another category.</p>
+        <a href="{% url 'store:product_list' %}" class="btn btn-primary">View All Products</a>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

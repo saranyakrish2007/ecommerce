@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Order Confirmed ({{ order.order_number }}) — Atelier North{% endblock %}
+
+{% block content %}
+  <div class="panel" style="max-width:780px; margin:0 auto;">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
+      <div>
+        <span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span>
+        <h1 style="margin:10px 0 4px;">Thank you, {{ order.full_name }}!</h1>
+        <p style="margin:0; color:var(--ink-muted);">
+          Order <strong>{{ order.order_number }}</strong> placed on {{ order.created_at|date:"M d, Y H:i" }}.
+        </p>
+      </div>
+      <a href="{% url 'store:product_list' %}" class="btn btn-secondary">Continue Shopping</a>
+    </div>
+
+    <div class="form-grid" style="margin-bottom:24px; background:var(--surface-alt); padding:16px; border-radius:12px;">
+      <div>
+        <strong>Shipping Address</strong>
+        <p style="margin:6px 0 0; color:var(--ink-muted); font-size:0.92rem;">
+          {{ order.full_name }}<br>
+          {{ order.address }}<br>
+          {{ order.city }}, {{ order.postal_code }}<br>
+          {{ order.country }}
+        </p>
+      </div>
+      <div>
+        <strong>Confirmation Contact</strong>
+        <p style="margin:6px 0 0; color:var(--ink-muted); font-size:0.92rem;">
+          {{ order.email }}<br>
+          {% if order.phone %}{{ order.phone }}<br>{% endif %}
+          {% if order.notes %}Note: {{ order.notes }}{% endif %}
+        </p>
+      </div>
+    </div>
+
+    <h2 style="font-size:1.15rem; margin-bottom:12px;">Items Ordered</h2>
+    {% for item in order.items.all %}
+      <div class="summary-row" style="padding:10px 0; border-bottom:1px solid var(--border); margin-bottom:0;">
+        <span>{{ item.quantity }} &times; {{ item.product_name }} <span style="color:var(--ink-muted);">(${{ item.unit_price }} each)</span></span>
+        <strong>${{ item.line_total }}</strong>
+      </div>
+    {% endfor %}
+
+    <div style="margin-top:18px;">
+      <div class="summary-row">
+        <span>Subtotal</span>
+        <strong>${{ order.subtotal }}</strong>
+      </div>
+      <div class="summary-row">
+        <span>Shipping</span>
+        <strong>{% if order.shipping_cost == 0 %}Free{% else %}${{ order.shipping_cost }}{% endif %}</strong>
+      </div>
+      <div class="summary-total" style="margin-bottom:0;">
+        <span>Total Paid</span>
+        <span>${{ order.total_amount }}</span>
+      </div>
+    </div>
+  </div>
+{% endblock %}

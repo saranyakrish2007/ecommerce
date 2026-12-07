@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}My Orders — Atelier North{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <h1>Order History</h1>
+    <p>Track all orders associated with your account.</p>
+  </div>
+
+  {% if orders %}
+    {% for order in orders %}
+      <article class="order-card">
+        <div class="order-card-head">
+          <div>
+            <strong>{{ order.order_number }}</strong>
+            <div style="font-size:0.86rem; color:var(--ink-muted);">
+              Placed {{ order.created_at|date:"M d, Y" }} &middot; {{ order.city }}, {{ order.country }}
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:12px;">
+            <span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span>
+            <strong>${{ order.total_amount }}</strong>
+            <a href="{% url 'store:order_confirmation' order.order_number %}" class="btn btn-secondary btn-sm">
+              Receipt
+            </a>
+          </div>
+        </div>
+
+        {% for item in order.items.all %}
+          <div class="summary-row" style="margin-bottom:6px; font-size:0.92rem;">
+            <span>{{ item.quantity }} &times; {{ item.product_name }}</span>
+            <span>${{ item.line_total }}</span>
+          </div>
+        {% endfor %}
+      </article>
+    {% endfor %}
+  {% else %}
+    <div class="empty-state">
+      <h2>No orders yet</h2>
+      <p>Once you place an order while signed in, it will appear right here.</p>
+      <a href="{% url 'store:product_list' %}" class="btn btn-primary">Explore Products</a>
+    </div>
+  {% endif %}
+{% endblock %}

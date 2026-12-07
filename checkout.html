@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout — Atelier North{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <h1>Checkout</h1>
+    <p>Complete your shipping information to process and confirm your order.</p>
+  </div>
+
+  <div class="two-col-layout">
+    <div class="panel">
+      <h2 style="margin-top:0;">Shipping &amp; Contact Details</h2>
+      {% if not user.is_authenticated %}
+        <div class="alert alert-info" style="margin-bottom:18px;">
+          <span>
+            Have an account?
+            <a href="{% url 'store:login' %}?next={% url 'store:checkout' %}" style="text-decoration:underline; font-weight:600;">
+              Sign in
+            </a>
+            to save this order to your order history, or continue as guest.
+          </span>
+        </div>
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-error">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="{{ form.full_name.id_for_label }}">Full Name</label>
+            {{ form.full_name }}
+            {% if form.full_name.errors %}<div class="field-errors">{{ form.full_name.errors.0 }}</div>{% endif %}
+          </div>
+
+          <div class="form-group">
+            <label for="{{ form.email.id_for_label }}">Email Address</label>
+            {{ form.email }}
+            {% if form.email.errors %}<div class="field-errors">{{ form.email.errors.0 }}</div>{% endif %}
+          </div>
+
+          <div class="form-group">
+            <label for="{{ form.phone.id_for_label }}">Phone (optional)</label>
+            {{ form.phone }}
+            {% if form.phone.errors %}<div class="field-errors">{{ form.phone.errors.0 }}</div>{% endif %}
+          </div>
+
+          <div class="form-group full">
+            <label for="{{ form.address.id_for_label }}">Street Address</label>
+            {{ form.address }}
+            {% if form.address.errors %}<div class="field-errors">{{ form.address.errors.0 }}</div>{% endif %}
+          </div>
+
+          <div class="form-group">
+            <label for="{{ form.city.id_for_label }}">City</label>
+            {{ form.city }}
+            {% if form.city.errors %}<div class="field-errors">{{ form.city.errors.0 }}</div>{% endif %}
+          </div>
+
+          <div class="form-group">
+            <label for="{{ form.postal_code.id_for_label }}">Postal Code</label>
+            {{ form.postal_code }}
+            {% if form.postal_code.errors %}<div class="field-errors">{{ form.postal_code.errors.0 }}</div>{% endif %}
+          </div>
+
+          <div class="form-group full">
+            <label for="{{ form.country.id_for_label }}">Country</label>
+            {{ form.country }}
+            {% if form.country.errors %}<div class="field-errors">{{ form.country.errors.0 }}</div>{% endif %}
+          </div>
+
+          <div class="form-group full">
+            <label for="{{ form.notes.id_for_label }}">Order Notes (optional)</label>
+            {{ form.notes }}
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg btn-block">
+          Place Order &mdash; ${{ total }}
+        </button>
+      </form>
+    </div>
+
+    <aside class="panel">
+      <h2 style="margin-top:0;">In Your Bag ({{ items|length }})</h2>
+      <div style="margin-bottom:16px;">
+        {% for item in items %}
+          <div class="summary-row" style="align-items:baseline;">
+            <span>{{ item.quantity }} &times; {{ item.product.name }}</span>
+            <strong>${{ item.line_total }}</strong>
+          </div>
+        {% endfor %}
+      </div>
+      <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;">
+      <div class="summary-row">
+        <span>Subtotal</span>
+        <strong>${{ subtotal }}</strong>
+      </div>
+      <div class="summary-row">
+        <span>Shipping</span>
+        <strong>{% if shipping == 0 %}Free{% else %}${{ shipping }}{% endif %}</strong>
+      </div>
+      <div class="summary-total">
+        <span>Order Total</span>
+        <span>${{ total }}</span>
+      </div>
+      <a href="{% url 'store:cart_detail' %}" class="btn btn-secondary btn-block">Edit Cart</a>
+    </aside>
+  </div>
+{% endblock %}

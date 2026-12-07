@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In — Atelier North{% endblock %}
+
+{% block content %}
+  <div class="auth-wrapper panel">
+    <div class="page-header" style="margin-bottom:18px;">
+      <h1>Welcome back</h1>
+      <p>Sign in to view your orders and sync your shopping cart.</p>
+    </div>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if next %}
+        <input type="hidden" name="next" value="{{ next }}">
+      {% endif %}
+      {% if form.non_field_errors %}
+        <div class="alert alert-error" style="margin-bottom:14px;">
+          {{ form.non_field_errors.0 }}
+        </div>
+      {% endif %}
+
+      <div class="form-group">
+        <label for="{{ form.username.id_for_label }}">Username</label>
+        {{ form.username }}
+        {% if form.username.errors %}<div class="field-errors">{{ form.username.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.password.id_for_label }}">Password</label>
+        <div class="password-field-wrap">
+          {{ form.password }}
+          <button
+            type="button"
+            class="password-toggle js-password-toggle"
+            data-target="{{ form.password.id_for_label }}"
+          >
+            Show
+          </button>
+        </div>
+        {% if form.password.errors %}<div class="field-errors">{{ form.password.errors.0 }}</div>{% endif %}
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg btn-block">Sign In</button>
+    </form>
+
+    <p style="margin:18px 0 0; text-align:center; font-size:0.92rem; color:var(--ink-muted);">
+      New to Atelier North?
+      <a href="{% url 'store:register' %}" style="color:var(--accent); font-weight:600; text-decoration:underline;">
+        Create an account
+      </a>
+    </p>
+  </div>
+{% endblock %}

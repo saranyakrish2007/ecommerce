@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Create Account — Atelier North{% endblock %}
+
+{% block content %}
+  <div class="auth-wrapper panel">
+    <div class="page-header" style="margin-bottom:18px;">
+      <h1>Create Account</h1>
+      <p>Save your shipping details and keep track of every order.</p>
+    </div>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="alert alert-error" style="margin-bottom:14px;">
+          {{ form.non_field_errors.0 }}
+        </div>
+      {% endif %}
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="{{ form.first_name.id_for_label }}">First Name</label>
+          {{ form.first_name }}
+          {% if form.first_name.errors %}<div class="field-errors">{{ form.first_name.errors.0 }}</div>{% endif %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.last_name.id_for_label }}">Last Name</label>
+          {{ form.last_name }}
+          {% if form.last_name.errors %}<div class="field-errors">{{ form.last_name.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.username.id_for_label }}">Username</label>
+        {{ form.username }}
+        {% if form.username.errors %}<div class="field-errors">{{ form.username.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.email.id_for_label }}">Email Address</label>
+        {{ form.email }}
+        {% if form.email.errors %}<div class="field-errors">{{ form.email.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.password1.id_for_label }}">Password</label>
+        <div class="password-field-wrap">
+          {{ form.password1 }}
+          <button
+            type="button"
+            class="password-toggle js-password-toggle"
+            data-target="{{ form.password1.id_for_label }}"
+          >
+            Show
+          </button>
+        </div>
+        {% if form.password1.help_text %}
+          <div class="form-help">Use at least 8 characters with letters and numbers.</div>
+        {% endif %}
+        {% if form.password1.errors %}<div class="field-errors">{{ form.password1.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.password2.id_for_label }}">Confirm Password</label>
+        <div class="password-field-wrap">
+          {{ form.password2 }}
+          <button
+            type="button"
+            class="password-toggle js-password-toggle"
+            data-target="{{ form.password2.id_for_label }}"
+          >
+            Show
+          </button>
+        </div>
+        <div id="password-match-hint" class="form-help"></div>
+        {% if form.password2.errors %}<div class="field-errors">{{ form.password2.errors.0 }}</div>{% endif %}
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg btn-block">Create Account</button>
+    </form>
+
+    <p style="margin:18px 0 0; text-align:center; font-size:0.92rem; color:var(--ink-muted);">
+      Already have an account?
+      <a href="{% url 'store:login' %}" style="color:var(--accent); font-weight:600; text-decoration:underline;">
+        Sign in
+      </a>
+    </p>
+  </div>
+{% endblock %}

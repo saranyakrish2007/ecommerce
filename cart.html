@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Your Shopping Cart — Atelier North{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <h1>Shopping Cart</h1>
+    <p>Review your items, adjust quantities, and proceed to checkout when ready.</p>
+  </div>
+
+  {% if items %}
+    <div class="two-col-layout">
+      <div class="panel">
+        <div class="shipping-progress">
+          <p class="js-shipping-text">
+            {% if amount_to_free_shipping == 0 %}
+              You unlocked free standard shipping!
+            {% else %}
+              Add ${{ amount_to_free_shipping }} more for free standard shipping.
+            {% endif %}
+          </p>
+          <div class="progress-track">
+            <div
+              class="progress-fill js-shipping-fill"
+              data-threshold="{{ free_shipping_threshold }}"
+              style="width: {{ progress_pct }}%;"
+            ></div>
+          </div>
+        </div>
+
+        {% for item in items %}
+          <div class="cart-item-row js-cart-row" data-max-stock="{{ item.product.stock }}">
+            <a href="{{ item.product.get_absolute_url }}" class="cart-item-img">
+              <img
+                src="{% static item.product.image_static_path|default:'images/products/default-product.svg' %}"
+                alt="{{ item.product.name }}"
+              >
+            </a>
+
+            <div class="cart-item-meta">
+              <h3><a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a></h3>
+              <div class="muted">{{ item.product.category.name }} &middot; ${{ item.product.price }} each</div>
+              <div class="muted">{{ item.product.stock }} in stock</div>
+            </div>
+
+            <div class="cart-item-controls">
+              <span class="line-total js-line-total">${{ item.line_total }}</span>
+              <form action="{% url 'store:cart_update' item.id %}" method="post" class="js-cart-update-form">
+                {% csrf_token %}
+                <div class="qty-stepper">
+                  <button type="button" class="js-cart-step" data-step="dec" aria-label="Decrease quantity">&minus;</button>
+                  <input
+                    type="number"
+                    name="quantity"
+                    class="js-cart-qty-input"
+                    value="{{ item.quantity }}"
+                    min="0"
+                    max="{{ item.product.stock }}"
+                    aria-label="Quantity for {{ item.product.name }}"
+                  >
+                  <button type="button" class="js-cart-step" data-step="inc" aria-label="Increase quantity">+</button>
+                </div>
+              </form>
+
+              <form action="{% url 'store:cart_remove' item.id %}" method="post" class="js-cart-remove-form">
+                {% csrf_token %}
+                <button type="submit" class="remove-link">Remove</button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <aside class="panel">
+        <h2 style="margin-top:0;">Order Summary</h2>
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <strong class="js-cart-subtotal">${{ subtotal }}</strong>
+        </div>
+        <div class="summary-row">
+          <span>Shipping</span>
+          <strong class="js-cart-shipping">
+            {% if shipping == 0 %}Free{% else %}${{ shipping }}{% endif %}
+          </strong>
+        </div>
+        <div class="summary-total">
+          <span>Total</span>
+          <span class="js-cart-total">${{ total }}</span>
+        </div>
+        <a href="{% url 'store:checkout' %}" class="btn btn-primary btn-lg btn-block">
+          Proceed to Checkout
+        </a>
+        <a href="{% url 'store:product_list' %}" class="btn btn-secondary btn-block" style="margin-top:10px;">
+          Continue Shopping
+        </a>
+      </aside>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h2>Your cart is currently empty</h2>
+      <p>Explore our catalog to find everyday essentials for your home and workspace.</p>
+      <a href="{% url 'store:product_list' %}" class="btn btn-primary btn-lg">Start Shopping</a>
+    </div>
+  {% endif %}
+{% endblock %}

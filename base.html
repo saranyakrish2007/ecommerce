@@ -1,0 +1,93 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}Atelier North — Curated Goods{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+  <div class="announcement-bar">
+    Free standard shipping on orders over ${{ free_shipping_threshold|floatformat:0 }} &middot; Dispatched within 24 hours
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="{% url 'store:product_list' %}">
+        <span class="brand-mark">AN</span>
+        <span>Atelier North</span>
+      </a>
+
+      <form class="header-search" action="{% url 'store:product_list' %}" method="get" role="search">
+        {% if active_category %}
+          <input type="hidden" name="category" value="{{ active_category.slug }}">
+        {% endif %}
+        <input
+          type="search"
+          name="q"
+          value="{{ query|default:'' }}"
+          placeholder="Search goods, materials, or categories..."
+          aria-label="Search products"
+        >
+        <button type="submit">Search</button>
+      </form>
+
+      <button type="button" class="mobile-menu-btn js-mobile-menu-btn" aria-label="Toggle navigation">
+        Menu
+      </button>
+
+      <nav class="nav-actions js-nav-actions" aria-label="Primary navigation">
+        <a class="nav-link" href="{% url 'store:product_list' %}">Shop</a>
+        {% if user.is_authenticated %}
+          <a class="nav-link" href="{% url 'store:order_history' %}">My Orders</a>
+          <span class="nav-user">Hi, {{ user.first_name|default:user.username }}</span>
+          <form action="{% url 'store:logout' %}" method="post" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn-link-reset">Sign out</button>
+          </form>
+        {% else %}
+          <a class="nav-link" href="{% url 'store:login' %}">Sign in</a>
+          <a class="nav-link" href="{% url 'store:register' %}">Create account</a>
+        {% endif %}
+        <a class="cart-pill" href="{% url 'store:cart_detail' %}" aria-label="Shopping cart">
+          <span>Cart</span>
+          <span class="cart-badge js-cart-count">{{ cart_count }}</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      {% if messages %}
+        <div class="messages-stack" aria-live="polite">
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }}">
+              <span>{{ message }}</span>
+              <button type="button" class="alert-close js-alert-close" aria-label="Dismiss">&times;</button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Atelier North</strong> &mdash; Thoughtful everyday objects, built to last.
+      </div>
+      <div>
+        Built with Django, SQLite, HTML, CSS &amp; JavaScript.
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>
